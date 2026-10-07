@@ -4,6 +4,8 @@ import http.server
 import json
 import logging
 import sys
+from collections.abc import Callable
+from typing import Any
 
 from errors import ConflictError, NotFoundError, ValidationError
 from models import parse_assessment, parse_mark, parse_student
@@ -11,11 +13,12 @@ from models import parse_assessment, parse_mark, parse_student
 logger = logging.getLogger(__name__)
 
 DATA = "gradebook.json"
-STATE = {}
+STATE: dict[str, Any] = {}
 
 
-def load():
+def load() -> None:
     global STATE
+
     try:
         with open(DATA) as f:
             STATE = json.load(f)
@@ -23,20 +26,25 @@ def load():
         STATE = {"students": {}, "assessments": {}, "marks": []}
 
 
-def save():
+def save() -> None:
     with open(DATA, "w") as f:
         json.dump(STATE, f)
 
 
-def pct(sid):
-    total = 0
-    got = 0
+def pct(sid: str) -> str:
+    total = 0.0
+    got = 0.0
 
     for m in STATE["marks"]:
         if m["student"] == sid:
             a = STATE["assessments"].get(m["assessment"])
+
             if a:
-                got += float(m["score"]) * float(a["weight"]) / float(a["total"])
+                got += (
+                    float(m["score"])
+                    * float(a["weight"])
+                    / float(a["total"])
+                )
                 total += float(a["weight"])
 
     if total == 0:
@@ -47,10 +55,10 @@ def pct(sid):
 
 class Handler(http.server.BaseHTTPRequestHandler):
 
-    def log_message(self, format, *args):
+    def log_message(self, format: str, *args: object) -> None:
         logger.info("%s - %s", self.address_string(), format % args)
 
-    def _send(self, code, obj):
+    def _send(self, code: int, obj: Any) -> None:
         body = json.dumps(obj).encode()
 
         self.send_response(code)
@@ -59,7 +67,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _error_boundary(self, operation):
+    def _error_boundary(
+        self,
+        operation: Callable[[], tuple[int, Any]],
+    ) -> None:
         try:
             status, body = operation()
             self._send(status, body)
@@ -77,10 +88,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             logger.exception("unexpected error")
             self._send(500, {"error": "internal error"})
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         self._error_boundary(self._get)
 
-    def _get(self):
+    def _get(self) -> tuple[int, Any]:
         if self.path == "/students":
             return 200, list(STATE["students"].values())
 
@@ -114,10 +125,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         raise NotFoundError("unknown")
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         self._error_boundary(self._post)
 
-    def _post(self):
+    def _post(self) -> tuple[int, Any]:
         n = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(n)
 
@@ -135,7 +146,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             STATE["students"][student.id] = {
                 "id": student.id,
                 "name": student.name,
-                "joined": str(datetime.datetime.now(datetime.timezone.utc)),
+                "joined": str(
+                    datetime.datetime.now(datetime.timezone.utc)
+                ),
             }
 
             save()
@@ -179,7 +192,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "student": mark.student,
                     "assessment": mark.assessment,
                     "score": str(mark.score),
-                    "at": str(datetime.datetime.now(datetime.timezone.utc)),
+                    "at": str(
+                        datetime.datetime.now(datetime.timezone.utc)
+                    ),
                 }
             )
 
@@ -196,15 +211,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         raise NotFoundError("unknown")
 
 
-def main(argv=sys.argv):
-    logger.basicConfig(level=logging.INFO)
+def main(argv: list[str] = sys.argv) -> None:
+    logging.basicConfig(level=logging.INFO)
 
     load()
 
     port = 8000
 
     if len(argv) > 1:
-        port = int(argv[1])
+        try:
+            port = int(argv[1])
+        except ValueError:
+            raise SystemExit("port must be a whole number")
+
+        if port < 1 or port > 65535:
+            raise SystemExit("port must be between 1 and 65535")
 
     logger.info("gradebook on %s", port)
 
