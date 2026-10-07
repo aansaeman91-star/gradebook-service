@@ -1,10 +1,14 @@
 # gradebook.py -- the department gradebook service
-# started by someone who left. it works. don't touch it.
-import json
-import os
-import sys
 import datetime
 import http.server
+import json
+import logging
+import sys
+
+from errors import ConflictError, NotFoundError, ValidationError
+from models import parse_assessment, parse_mark, parse_student
+
+logger = logging.getLogger(__name__)
 
 DATA = "gradebook.json"
 STATE = {}
@@ -13,143 +17,197 @@ STATE = {}
 def load():
     global STATE
     try:
-        f = open(DATA)
-        STATE = json.load(f)
-        f.close()
-    except:
+        with open(DATA) as f:
+            STATE = json.load(f)
+    except FileNotFoundError:
         STATE = {"students": {}, "assessments": {}, "marks": []}
 
 
 def save():
-    try:
-        f = open(DATA, "w")
+    with open(DATA, "w") as f:
         json.dump(STATE, f)
-        f.close()
-    except:
-        pass
 
 
 def pct(sid):
     total = 0
     got = 0
+
     for m in STATE["marks"]:
         if m["student"] == sid:
             a = STATE["assessments"].get(m["assessment"])
             if a:
-                got = got + float(m["score"]) * float(a["weight"]) / float(a["total"])
-                total = total + float(a["weight"])
+                got += float(m["score"]) * float(a["weight"]) / float(a["total"])
+                total += float(a["weight"])
+
     if total == 0:
         return "0"
+
     return str(round(got, 2))
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+
+    def log_message(self, format, *args):
+        logger.info("%s - %s", self.address_string(), format % args)
 
     def _send(self, code, obj):
         body = json.dumps(obj).encode()
+
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
+    def _error_boundary(self, operation):
+        try:
+            status, body = operation()
+            self._send(status, body)
+
+        except ValidationError as e:
+            self._send(400, {"error": str(e)})
+
+        except NotFoundError as e:
+            self._send(404, {"error": str(e)})
+
+        except ConflictError as e:
+            self._send(409, {"error": str(e)})
+
+        except Exception:
+            logger.exception("unexpected error")
+            self._send(500, {"error": "internal error"})
+
     def do_GET(self):
+        self._error_boundary(self._get)
+
+    def _get(self):
         if self.path == "/students":
-            self._send(200, list(STATE["students"].values()))
-        elif self.path.startswith("/students/"):
+            return 200, list(STATE["students"].values())
+
+        if self.path.startswith("/students/"):
             sid = self.path.split("/")[2]
-            if sid in STATE["students"]:
-                s = dict(STATE["students"][sid])
-                s["percentage"] = pct(sid)
-                self._send(200, s)
-            else:
-                self._send(200, {"error": "not found"})
-        elif self.path == "/assessments":
-            self._send(200, list(STATE["assessments"].values()))
-        elif self.path == "/report":
+
+            if sid not in STATE["students"]:
+                raise NotFoundError("not found")
+
+            student = dict(STATE["students"][sid])
+            student["percentage"] = pct(sid)
+
+            return 200, student
+
+        if self.path == "/assessments":
+            return 200, list(STATE["assessments"].values())
+
+        if self.path == "/report":
             out = []
+
             for sid in STATE["students"]:
-                out.append({"id": sid, "name": STATE["students"][sid]["name"], "pct": pct(sid)})
-            self._send(200, out)
-        else:
-            self._send(200, {"error": "unknown"})
+                out.append(
+                    {
+                        "id": sid,
+                        "name": STATE["students"][sid]["name"],
+                        "pct": pct(sid),
+                    }
+                )
+
+            return 200, out
+
+        raise NotFoundError("unknown")
 
     def do_POST(self):
+        self._error_boundary(self._post)
+
+    def _post(self):
         n = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(n)
+
         try:
             d = json.loads(raw)
-        except:
-            self._send(200, {"error": "bad json"})
-            return
+        except json.JSONDecodeError:
+            raise ValidationError("bad json")
 
         if self.path == "/students":
-            if "id" not in d or d["id"] == "":
-                self._send(200, {"error": "id required"})
-                return
-            if "name" not in d or d["name"] == "":
-                self._send(200, {"error": "name required"})
-                return
-            if d["id"] in STATE["students"]:
-                self._send(200, {"error": "exists"})
-                return
-            STATE["students"][d["id"]] = {
-                "id": d["id"],
-                "name": d["name"],
-                "joined": str(datetime.datetime.now()),
-            }
-            save()
-            self._send(200, STATE["students"][d["id"]])
+            student = parse_student(d)
 
-        elif self.path == "/assessments":
-            if "id" not in d or d["id"] == "":
-                self._send(200, {"error": "id required"})
-                return
-            if "title" not in d:
-                self._send(200, {"error": "title required"})
-                return
-            STATE["assessments"][d["id"]] = {
-                "id": d["id"],
-                "title": d["title"],
-                "weight": d.get("weight", "0"),
-                "total": d.get("total", "100"),
-            }
-            save()
-            self._send(200, STATE["assessments"][d["id"]])
+            if student.id in STATE["students"]:
+                raise ConflictError("exists")
 
-        elif self.path == "/marks":
-            if "student" not in d or d["student"] == "":
-                self._send(200, {"error": "student required"})
-                return
-            if "assessment" not in d:
-                self._send(200, {"error": "assessment required"})
-                return
-            if d["student"] not in STATE["students"]:
-                self._send(200, {"error": "no such student"})
-                return
+            STATE["students"][student.id] = {
+                "id": student.id,
+                "name": student.name,
+                "joined": str(datetime.datetime.now(datetime.timezone.utc)),
+            }
+
+            save()
+
+            return 200, STATE["students"][student.id]
+
+        if self.path == "/assessments":
+            assessment = parse_assessment(d)
+
+            if assessment.id in STATE["assessments"]:
+                raise ConflictError("exists")
+
+            STATE["assessments"][assessment.id] = {
+                "id": assessment.id,
+                "title": assessment.title,
+                "weight": str(assessment.weight),
+                "total": str(assessment.total),
+            }
+
+            save()
+
+            return 200, STATE["assessments"][assessment.id]
+
+        if self.path == "/marks":
+            mark = parse_mark(d)
+
+            if mark.student not in STATE["students"]:
+                raise NotFoundError("no such student")
+
+            if mark.assessment not in STATE["assessments"]:
+                raise NotFoundError("no such assessment")
+
+            assessment = STATE["assessments"][mark.assessment]
+            total = float(assessment["total"])
+
+            if mark.score > total:
+                raise ValidationError("score: cannot be above total")
+
             STATE["marks"].append(
                 {
-                    "student": d["student"],
-                    "assessment": d["assessment"],
-                    "score": d.get("score", "0"),
-                    "at": str(datetime.datetime.now()),
+                    "student": mark.student,
+                    "assessment": mark.assessment,
+                    "score": str(mark.score),
+                    "at": str(datetime.datetime.now(datetime.timezone.utc)),
                 }
             )
+
             save()
-            print("recorded mark for " + d["student"] + " score " + str(d.get("score")))
-            self._send(200, {"ok": True})
-        else:
-            self._send(200, {"error": "unknown"})
+
+            logger.info(
+                "recorded mark for %s score %s",
+                mark.student,
+                mark.score,
+            )
+
+            return 200, {"ok": True}
+
+        raise NotFoundError("unknown")
 
 
 def main(argv=sys.argv):
+    logger.basicConfig(level=logging.INFO)
+
     load()
+
     port = 8000
+
     if len(argv) > 1:
         port = int(argv[1])
-    print("gradebook on " + str(port))
+
+    logger.info("gradebook on %s", port)
+
     http.server.HTTPServer(("", port), Handler).serve_forever()
 
 
