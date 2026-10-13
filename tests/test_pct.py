@@ -1,16 +1,8 @@
 import gradebook
 
 
-def test_pct_with_matching_mark(monkeypatch):
-    state = {
-        "marks": [
-            {"student": "S1", "assessment": "A1", "score": 8}
-        ],
-        "assessments": {
-            "A1": {"weight": 10, "total": 10}
-        },
-    }
-    monkeypatch.setattr(gradebook, "STATE", state)
+def test_pct_with_matching_mark(monkeypatch, sample_state):
+    monkeypatch.setattr(gradebook, "STATE", sample_state)
 
     assert gradebook.pct("S1") == "8.0"
 
