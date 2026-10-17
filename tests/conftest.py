@@ -1,13 +1,22 @@
 import pytest
+import gradebook
 
 
 @pytest.fixture
-def sample_state():
+def state():
     return {
-        "marks": [
-            {"student": "S1", "assessment": "A1", "score": 8}
-        ],
-        "assessments": {
-            "A1": {"weight": 10, "total": 10}
+        "students": {
+            "S1": {}
         },
+        "assessments": {
+            "A1": {"weight": 10, "total": 20},
+            "A2": {"weight": 30, "total": 50},
+        },
+        "marks": [],
     }
+
+
+@pytest.fixture
+def loaded(monkeypatch, state):
+    monkeypatch.setattr(gradebook, "STATE", state)
+    return state
