@@ -1,3 +1,4 @@
+
 # gradebook.py -- the department gradebook service
 import datetime
 import http.server
@@ -51,6 +52,40 @@ def pct(sid: str) -> str:
         return "0"
 
     return str(round(got, 2))
+
+
+def add_mark(
+    state: dict[str, Any],
+    mark: dict[str, Any],
+    now: Callable[[], str],
+    save: Callable[[], None],
+) -> None:
+    student = mark["student"]
+    assessment_id = mark["assessment"]
+    score = float(mark["score"])
+
+    if student not in state["students"]:
+        raise NotFoundError("no such student")
+
+    if assessment_id not in state["assessments"]:
+        raise NotFoundError("no such assessment")
+
+    assessment = state["assessments"][assessment_id]
+    total = float(assessment["total"])
+
+    if score > total:
+        raise ValidationError("score: cannot be above total")
+
+    state["marks"].append(
+        {
+            "student": student,
+            "assessment": assessment_id,
+            "score": str(mark["score"]),
+            "at": now(),
+        }
+    )
+
+    save()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -146,9 +181,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             STATE["students"][student.id] = {
                 "id": student.id,
                 "name": student.name,
-                "joined": str(
-                    datetime.datetime.now(datetime.timezone.utc)
-                ),
+                "joined": str(datetime.datetime.now(datetime.UTC)),
             }
 
             save()
@@ -175,30 +208,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/marks":
             mark = parse_mark(d)
 
-            if mark.student not in STATE["students"]:
-                raise NotFoundError("no such student")
-
-            if mark.assessment not in STATE["assessments"]:
-                raise NotFoundError("no such assessment")
-
-            assessment = STATE["assessments"][mark.assessment]
-            total = float(assessment["total"])
-
-            if mark.score > total:
-                raise ValidationError("score: cannot be above total")
-
-            STATE["marks"].append(
+            add_mark(
+                STATE,
                 {
                     "student": mark.student,
                     "assessment": mark.assessment,
-                    "score": str(mark.score),
-                    "at": str(
-                        datetime.datetime.now(datetime.timezone.utc)
-                    ),
-                }
+                    "score": mark.score,
+                },
+                lambda: str(datetime.datetime.now(datetime.UTC)),
+                save,
             )
-
-            save()
 
             logger.info(
                 "recorded mark for %s score %s",
@@ -226,6 +245,9 @@ def main(argv: list[str] = sys.argv) -> None:
 
         if port < 1 or port > 65535:
             raise SystemExit("port must be between 1 and 65535")
+
+    if not 1 <= port <= 65535:
+        raise SystemExit("port must be between 1 and 65535")
 
     logger.info("gradebook on %s", port)
 
