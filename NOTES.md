@@ -1,6 +1,5 @@
 
 # Lab 5 Notes
-
 ## Task 1 — Initial Coverage
 
 - Total coverage: 52%
@@ -21,3 +20,11 @@ Coverage tells me which lines of code were executed by tests, but it cannot tell
 
 Function needing a test: `main()` (if it is not already tested).
 '@ | Add-Content NOTES.md -Encoding utf8
+
+## Task 6 — Boundary Testing
+
+- Added parametrized tests for assessment weight, total, and mark score boundaries.
+- Verified that invalid scores are rejected without storing marks or calling save.
+- Temporarily changed `score > total` to `score >= total`.
+- Failing test: `test_add_mark_score_boundaries_accepted[20]`.
+- Restored the original `>` condition after confirming the boundary test caught the bug.

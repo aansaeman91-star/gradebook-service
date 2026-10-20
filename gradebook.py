@@ -1,4 +1,3 @@
-
 # gradebook.py -- the department gradebook service
 import datetime
 import http.server
@@ -10,6 +9,7 @@ from typing import Any
 
 from errors import ConflictError, NotFoundError, ValidationError
 from models import parse_assessment, parse_mark, parse_student
+from rules import ensure_weight_fits
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +32,42 @@ def save() -> None:
         json.dump(STATE, f)
 
 
+def add_assessment(
+    state: dict[str, Any],
+    assessment: dict[str, Any],
+    save_fn: Callable[[], None],
+) -> dict[str, Any]:
+    """Validate, store and save an assessment."""
+    assessment_id = assessment["id"]
+
+    if assessment_id in state["assessments"]:
+        raise ConflictError("exists")
+
+    existing_weights = [
+        float(item["weight"])
+        for item in state["assessments"].values()
+    ]
+
+    ensure_weight_fits(
+        existing_weights,
+        float(assessment["weight"]),
+    )
+
+    stored = {
+        "id": assessment_id,
+        "title": assessment["title"],
+        "weight": str(assessment["weight"]),
+        "total": str(assessment["total"]),
+    }
+
+    state["assessments"][assessment_id] = stored
+    save_fn()
+
+    return stored
+
+
+
+
 def pct(sid: str) -> str:
     total = 0.0
     got = 0.0
@@ -43,8 +79,8 @@ def pct(sid: str) -> str:
             if a:
                 got += (
                     float(m["score"])
-                    * float(a["weight"])
                     / float(a["total"])
+                    * float(a["weight"])
                 )
                 total += float(a["weight"])
 
@@ -52,6 +88,7 @@ def pct(sid: str) -> str:
         return "0"
 
     return str(round(got, 2))
+
 
 
 def add_mark(
@@ -73,6 +110,9 @@ def add_mark(
     assessment = state["assessments"][assessment_id]
     total = float(assessment["total"])
 
+    if score < 0:
+        raise ValidationError("score: cannot be negative")
+
     if score > total:
         raise ValidationError("score: cannot be above total")
 
@@ -84,7 +124,6 @@ def add_mark(
             "at": now(),
         }
     )
-
     save()
 
 
@@ -191,19 +230,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/assessments":
             assessment = parse_assessment(d)
 
-            if assessment.id in STATE["assessments"]:
-                raise ConflictError("exists")
+            stored = add_assessment(
+                STATE,
+                {
+                    "id": assessment.id,
+                    "title": assessment.title,
+                    "weight": assessment.weight,
+                    "total": assessment.total,
+                },
+                save,
+            )
 
-            STATE["assessments"][assessment.id] = {
-                "id": assessment.id,
-                "title": assessment.title,
-                "weight": str(assessment.weight),
-                "total": str(assessment.total),
-            }
-
-            save()
-
-            return 200, STATE["assessments"][assessment.id]
+            return 200, stored
 
         if self.path == "/marks":
             mark = parse_mark(d)
