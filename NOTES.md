@@ -28,3 +28,13 @@ Function needing a test: `main()` (if it is not already tested).
 - Temporarily changed `score > total` to `score >= total`.
 - Failing test: `test_add_mark_score_boundaries_accepted[20]`.
 - Restored the original `>` condition after confirming the boundary test caught the bug.
+
+@'
+
+## Task 7 — Hypothesis property test
+
+Failing example: `scores=[1, 20]`; expected `pct <= 10`, but actual result is `10.5`.
+
+Defect: Multiple marks for the same assessment are all counted, so the percentage can exceed that assessment's weight.
+The `pct()` function does not prevent duplicate marks from increasing the weighted result beyond the allowed weight.
+'@ | Add-Content NOTES.md
