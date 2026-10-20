@@ -115,7 +115,16 @@ def add_mark(
 
     if score > total:
         raise ValidationError("score: cannot be above total")
-
+    # Remove the previous mark for this student and assessment.
+    state["marks"] = [
+        existing
+        for existing in state["marks"]
+        if not (
+            existing["student"] == student
+            and existing["assessment"] == assessment_id
+        )
+    ]
+    
     state["marks"].append(
         {
             "student": student,

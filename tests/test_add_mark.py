@@ -65,3 +65,30 @@ def test_invalid_mark_is_rejected_without_saving(
 
     assert loaded["marks"] == []
     save.assert_not_called()
+
+def test_adding_same_mark_replaces_old_mark(loaded):
+    state = loaded
+
+    gradebook.add_mark(
+        state,
+        {"student": "S1", "assessment": "A1", "score": 5},
+        lambda: "2026-10-20 10:00:00",
+        lambda: None,
+    )
+
+    gradebook.add_mark(
+        state,
+        {"student": "S1", "assessment": "A1", "score": 18},
+        lambda: "2026-10-20 10:01:00",
+        lambda: None,
+    )
+
+    marks = [
+        mark
+        for mark in state["marks"]
+        if mark["student"] == "S1"
+        and mark["assessment"] == "A1"
+    ]
+
+    assert len(marks) == 1
+    assert float(marks[0]["score"]) == 18

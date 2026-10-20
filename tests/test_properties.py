@@ -1,11 +1,12 @@
 
 from unittest.mock import patch
 
-import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 import gradebook
-@pytest.mark.xfail(strict=True, reason="duplicate marks are all counted")
+
+
 @given(
     scores=st.lists(
         st.integers(min_value=0, max_value=20),
