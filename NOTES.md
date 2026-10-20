@@ -1,11 +1,10 @@
 
-# Task 8 — Mutation Testing
+# Lab 5 Notes
 
-Temporarily changed the division operator (/) to multiplication (*)
-in the pct() function.
+## Task 1 — Initial Coverage
 
-Test result: 3 failed, 20 passed in 0.35s.
-
-The failing tests detected the incorrect percentage calculation.
-Restored the division operator and reran the tests.
-NOTES.md
+- Total coverage: 52%
+- File with the lowest coverage: gradebook.py (38%)
+- Tests passed: 23
+- Tools installed: Hypothesis and Coverage
+- Coverage configuration: `.coveragerc` created and `.gitignore` updated
