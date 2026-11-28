@@ -69,6 +69,7 @@ def add_assessment(
 
 
 def pct(sid: str) -> str:
+    """Calculate the assessment percentage."""
     total = 0.0
     got = 0.0
 
