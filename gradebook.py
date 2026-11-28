@@ -212,7 +212,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._error_boundary(self._post)
 
     def _post(self) -> tuple[int, Any]:
-        n = int(self.headers.get("Content-Length", 0))
+        length = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(n)
 
         try:
