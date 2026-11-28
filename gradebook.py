@@ -117,6 +117,7 @@ def add_mark(
     if score > total:
         raise ValidationError("score: cannot be above total")
     # Remove the previous mark for this student and assessment.
+    # All checks come first, so a rejected mark leaves no trace.
     state["marks"] = [
         existing
         for existing in state["marks"]
