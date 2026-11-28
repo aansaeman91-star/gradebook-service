@@ -1,4 +1,6 @@
+
 # gradebook.py -- the department gradebook service
+
 import datetime
 import http.server
 import json
@@ -66,30 +68,27 @@ def add_assessment(
     return stored
 
 
-
-
 def pct(sid: str) -> str:
     """Calculate the assessment percentage."""
-    total = 0.0
     got = 0.0
+    total = 0.0
 
     for m in STATE["marks"]:
         if m["student"] == sid:
-            a = STATE["assessments"].get(m["assessment"])
+            assessment = STATE["assessments"].get(m["assessment"])
 
-            if a:
+            if assessment:
                 got += (
                     float(m["score"])
-                    / float(a["total"])
-                    * float(a["weight"])
+                    / float(assessment["total"])
+                    * float(assessment["weight"])
                 )
-                total += float(a["weight"])
+                total += float(assessment["weight"])
 
     if total == 0:
         return "0"
 
     return str(round(got, 2))
-
 
 
 def add_mark(
@@ -116,6 +115,7 @@ def add_mark(
 
     if score > total:
         raise ValidationError("score: cannot be above total")
+
     # Remove the previous mark for this student and assessment.
     # All checks come first, so a rejected mark leaves no trace.
     state["marks"] = [
@@ -126,7 +126,7 @@ def add_mark(
             and existing["assessment"] == assessment_id
         )
     ]
-    
+
     state["marks"].append(
         {
             "student": student,
@@ -135,6 +135,7 @@ def add_mark(
             "at": now(),
         }
     )
+
     save()
 
 
@@ -181,7 +182,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return 200, list(STATE["students"].values())
 
         if self.path.startswith("/students/"):
-            sid = self.path.removeprefix("/students/")
+            sid = (
+                self.path
+                .removeprefix("/students/")
+                .split("?")[0]
+                .rstrip("/")
+            )
 
             if sid not in STATE["students"]:
                 raise NotFoundError("not found")
@@ -215,7 +221,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def _post(self) -> tuple[int, Any]:
         length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(n)
+        raw = self.rfile.read(length)
 
         try:
             d = json.loads(raw)
@@ -279,28 +285,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         raise NotFoundError("unknown")
 
 
-def main(argv: list[str] = sys.argv) -> None:
-    logging.basicConfig(level=logging.INFO)
+def main() -> None:
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 
     load()
 
-    port = 8000
+    server = http.server.HTTPServer(
+        ("127.0.0.1", port),
+        Handler,
+    )
 
-    if len(argv) > 1:
-        try:
-            port = int(argv[1])
-        except ValueError:
-            raise SystemExit("port must be a whole number")
-
-        if port < 1 or port > 65535:
-            raise SystemExit("port must be between 1 and 65535")
-
-    if not 1 <= port <= 65535:
-        raise SystemExit("port must be between 1 and 65535")
-
-    logger.info("gradebook on %s", port)
-
-    http.server.HTTPServer(("", port), Handler).serve_forever()
+    print(f"Gradebook running on port {port}")
+    server.serve_forever()
 
 
 if __name__ == "__main__":
