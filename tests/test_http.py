@@ -64,3 +64,13 @@ def test_student_is_found_with_trailing_slash_or_query(
     status, body = send(port, "GET", path)
 
     assert status == 200
+
+def test_body_that_is_not_utf8_is_a_bad_request(port):
+    status, body = send(
+        port,
+        "POST",
+        "/students",
+        b"\x80\x81\x82",
+    )
+
+    assert status == 400

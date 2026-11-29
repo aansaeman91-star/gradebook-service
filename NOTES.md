@@ -8,3 +8,6 @@
 
 Bug	Cause	Fix	Test
 B	Assessment was added to state before saving. If saving failed, it remained in state.	Roll back the assessment when saving fails.	test_failed_save_leaves_no_trace
+
+Bug	Cause	Fix	Test
+C	Invalid UTF-8 bytes caused json.loads() to raise UnicodeDecodeError, resulting in HTTP 500.	Catch UnicodeDecodeError and json.JSONDecodeError and raise ValidationError.	test_body_that_is_not_utf8_is_a_bad_request
