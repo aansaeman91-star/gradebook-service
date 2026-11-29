@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
+
 import gradebook
 
 
@@ -61,12 +62,12 @@ def test_student_is_found_with_trailing_slash_or_query(
     port: int,
     path: str,
 ) -> None:
-    status, body = send(port, "GET", path)
+    status, _body = send(port, "GET", path)
 
     assert status == 200
 
 def test_body_that_is_not_utf8_is_a_bad_request(port):
-    status, body = send(
+    status, _body = send(
         port,
         "POST",
         "/students",
