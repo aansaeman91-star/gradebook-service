@@ -63,7 +63,16 @@ def add_assessment(
     }
 
     state["assessments"][assessment_id] = stored
-    save_fn()
+
+    try:
+        save_fn()
+    except OSError:
+        del state["assessments"][assessment_id]
+        logger.warning(
+            "could not save assessment %s; change rolled back",
+            assessment_id,
+        )
+        raise
 
     return stored
 
@@ -225,7 +234,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         try:
             d = json.loads(raw)
-        except json.JSONDecodeError:
+        except (UnicodeDecodeError, json.JSONDecodeError):
             raise ValidationError("bad json")
 
         if self.path == "/students":
