@@ -34,6 +34,8 @@ def save() -> None:
         json.dump(STATE, f)
 
 
+
+
 def add_assessment(
     state: dict[str, Any],
     assessment: dict[str, Any],
@@ -66,15 +68,19 @@ def add_assessment(
 
     try:
         save_fn()
+
     except OSError:
         del state["assessments"][assessment_id]
+
         logger.warning(
             "could not save assessment %s; change rolled back",
             assessment_id,
         )
+
         raise
 
     return stored
+
 
 
 def pct(sid: str) -> str:
