@@ -66,6 +66,7 @@ def test_student_is_found_with_trailing_slash_or_query(
 
     assert status == 200
 
+
 def test_body_that_is_not_utf8_is_a_bad_request(port):
     status, _body = send(
         port,
@@ -75,3 +76,33 @@ def test_body_that_is_not_utf8_is_a_bad_request(port):
     )
 
     assert status == 400
+
+
+def test_report_lists_students_and_percentages_in_insertion_order(
+    port: int,
+    state: dict[str, Any],
+) -> None:
+    state["students"] = {
+        "S2": {"id": "S2", "name": "Bilal"},
+        "S1": {"id": "S1", "name": "Ayesha"},
+    }
+
+    state["assessments"] = {
+        "A1": {"weight": 10, "total": 20},
+    }
+
+    state["marks"] = [
+        {
+            "student": "S2",
+            "assessment": "A1",
+            "score": 15,
+        },
+    ]
+
+    status, body = send(port, "GET", "/report")
+
+    assert status == 200
+    assert __import__("json").loads(body) == [
+        {"id": "S2", "name": "Bilal", "pct": "7.5"},
+        {"id": "S1", "name": "Ayesha", "pct": "0"},
+    ]
