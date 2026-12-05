@@ -52,3 +52,40 @@ def test_percentage_accepts_explicit_state(state):
     result = gradebook.pct(state, "S1")
 
     assert result == "7.5"
+
+
+def test_pct_uses_independent_states():
+    first_state = {
+        "students": {"S1": {}},
+        "assessments": {
+            "A1": {"weight": 10, "total": 20},
+        },
+        "marks": [
+            {
+                "student": "S1",
+                "assessment": "A1",
+                "score": 15,
+            }
+        ],
+    }
+
+    second_state = {
+        "students": {"S1": {}},
+        "assessments": {
+            "A1": {"weight": 10, "total": 20},
+        },
+        "marks": [
+            {
+                "student": "S1",
+                "assessment": "A1",
+                "score": 20,
+            }
+        ],
+    }
+
+    first_result = gradebook.pct(first_state, "S1")
+    second_result = gradebook.pct(second_state, "S1")
+
+    assert first_result == "7.5"
+    assert second_result == "10.0"
+    assert gradebook.pct(first_state, "S1") == "7.5"

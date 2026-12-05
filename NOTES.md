@@ -44,3 +44,26 @@ The function pct() currently depends on the module-level global variable `gradeb
 The `pct()` function definition is not a caller. It is the function whose hidden dependency will be removed in Task 4.
 
 The `report.py` file is outside the scope of Lab 08, so it will not be changed.
+
+## Task 5: Prove Isolation
+
+### Observed HTTP Response
+
+The GET /report endpoint returns HTTP status 200 and preserves the student insertion order and percentage values.
+
+### Callers Changed
+
+- Student detail route: changed to `pct(STATE, sid)`.
+- Report route: changed to `pct(STATE, sid)`.
+- Percentage tests: changed to pass local state directly.
+- Property tests: removed `patch.object` and passed local state directly.
+
+### Independent State Test
+
+Added a test using two independent state dictionaries containing the same student ID but different marks.
+
+The first state returns "7.5" and the second state returns "10.0". Calling the second state does not affect the first state's result.
+
+### Behaviour to Address Separately
+
+A student with no marks currently receives the percentage string "0". This behaviour has been preserved for compatibility. Any future change to this response should be considered separately.
