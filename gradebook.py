@@ -83,27 +83,29 @@ def add_assessment(
 
 
 
-def pct(sid: str) -> str:
-    """Calculate the assessment percentage."""
-    got = 0.0
-    total = 0.0
 
-    for m in STATE["marks"]:
-        if m["student"] == sid:
-            assessment = STATE["assessments"].get(m["assessment"])
+def pct(state: dict[str, Any], sid: str) -> str:
+    total = 0.0
+    got = 0.0
+
+    for mark in state["marks"]:
+        if mark["student"] == sid:
+            assessment = state["assessments"].get(mark["assessment"])
 
             if assessment:
-                got += (
-                    float(m["score"])
-                    / float(assessment["total"])
+                got = (
+                    got
+                    + float(mark["score"])
                     * float(assessment["weight"])
+                    / float(assessment["total"])
                 )
-                total += float(assessment["weight"])
+                total = total + float(assessment["weight"])
 
     if total == 0:
         return "0"
 
     return str(round(got, 2))
+
 
 
 def add_mark(
@@ -208,7 +210,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise NotFoundError("not found")
 
             student = dict(STATE["students"][sid])
-            student["percentage"] = pct(sid)
+            student["percentage"] = pct(STATE, sid)
 
             return 200, student
 
@@ -223,7 +225,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     {
                         "id": sid,
                         "name": STATE["students"][sid]["name"],
-                        "pct": pct(sid),
+                        "pct": pct(STATE, sid),
                     }
                 )
 
