@@ -67,3 +67,5 @@ The first state returns "7.5" and the second state returns "10.0". Calling the s
 ### Behaviour to Address Separately
 
 A student with no marks currently receives the percentage string "0". This behaviour has been preserved for compatibility. Any future change to this response should be considered separately.
+
+# Lab 10 notes
