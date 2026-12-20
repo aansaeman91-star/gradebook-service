@@ -69,3 +69,66 @@ The first state returns "7.5" and the second state returns "10.0". Calling the s
 A student with no marks currently receives the percentage string "0". This behaviour has been preserved for compatibility. Any future change to this response should be considered separately.
 
 # Lab 10 notes
+
+
+# Task 4 – Git Bisect
+
+## First Bad Commit
+
+Commit Hash:
+dc53d7315739dc09a59870492e20ca9e765c77d8
+
+Commit Message:
+Add a module docstring
+
+## Bug Found
+
+The attendance condition used `>` instead of `>=`.
+
+## Bug Fix
+
+Changed:
+
+    return percent > MINIMUM
+
+To:
+
+    return percent >= MINIMUM
+
+## Tests
+
+- 75% attendance: Student can sit the exam.
+- 74.9% attendance: Student cannot sit the exam.
+
+All tests passed after fixing the bug.
+
+
+# Lab 10 – Git and Code Review
+
+## Task 4 – Git Bisect
+First bad commit:
+dc53d7315739dc09a59870492e20ca9e765c77d8
+
+Commit message:
+Add a module docstring
+
+The attendance bug was fixed by changing > to >=.
+
+## Task 5 – Code Review
+Reviewed ranking.py and identified:
+1. Mutable default argument in honour_list().
+2. Empty dictionary handling in class_average().
+3. Negative percentage handling in top_student().
+
+Ruff issues were checked and corrected.
+
+## Task 6 – Reflection
+
+### 1. Why should commits be small?
+Small commits make changes easier to understand, review, and debug.
+
+### 2. Why is code review important?
+Code review helps identify bugs, improve code quality, and make software more reliable.
+
+### 3. Why is Git bisect useful?
+Git bisect helps identify the commit that introduced a bug by checking commits systematically.
