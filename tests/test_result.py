@@ -1,4 +1,4 @@
-from result import letter, passed, add_bonus
+from result import add_bonus, letter, passed
 
 
 def test_grade_boundaries() -> None:

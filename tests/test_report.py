@@ -1,5 +1,6 @@
 
 from typing import Any
+
 from report import build_report
 
 ROWS: list[dict[str, Any]] = [
