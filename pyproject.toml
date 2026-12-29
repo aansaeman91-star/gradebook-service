@@ -18,4 +18,13 @@ dev = [
 ]
 
 [tool.setuptools]
-py-modules = ["export", "result", "attendance", "ranking"]
+py-modules = [
+    "result",
+    "attendance",
+    "ranking",
+    "gradebook",
+    "report",
+    "models",
+    "rules",
+    "errors"
+]
