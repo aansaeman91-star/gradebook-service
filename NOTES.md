@@ -141,3 +141,17 @@ Python version: [apna python version likho]
 Pytest version: [apna pytest version likho]
 
 A classmate who installs pytest next month could get a different version because a newer version may be released.
+
+## Task 3 - Lock the Versions
+
+Four development packages requested in pyproject.toml:
+
+1. pytest
+2. ruff
+3. mypy
+4. build
+
+Two packages not directly requested:
+
+1. pluggy
+2. iniconfig
