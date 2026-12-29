@@ -155,3 +155,13 @@ Two packages not directly requested:
 
 1. pluggy
 2. iniconfig
+
+## Task 4 - Rebuild and Drift
+
+After rebuilding the environment using requirements.txt,
+the git diff showed no changes.
+
+After installing pytest==8.0.0, the requirements.txt changed.
+
+Changed lines:
+- pytest version changed from [old version] to 8.0.0.
