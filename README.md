@@ -15,3 +15,39 @@ curl localhost:8000/report
 ```
 
 It works. That is the only claim made for it.
+
+# Gradebook Service
+
+## Setup
+
+Follow these five commands to set up the project.
+
+**1. Create virtual environment**
+
+```powershell
+python -m venv .venv
+```
+
+**2. Activate virtual environment (Windows PowerShell)**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**3. Install pinned dependencies**
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+**4. Install the project**
+
+```powershell
+python -m pip install -e . --no-deps
+```
+
+**5. Run tests**
+
+```powershell
+python -m pytest
+```

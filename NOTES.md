@@ -188,3 +188,21 @@ The wheel does not contain:
 The wheel was installed in a clean virtual environment.
 The command `import result; print(result.letter(70))`
 successfully printed B.
+
+## Task 6 - Setup Steps and Finish
+
+### (a) Range or Pin?
+
+A version range is used in pyproject.toml to describe which package versions the project accepts, for example pytest>=8.
+
+An exact pin is used in requirements.txt to specify the exact package version installed, for example pytest==9.0.0.
+
+### (b) Why requirements.txt is committed but .venv is not?
+
+requirements.txt is committed because it records the exact versions of dependencies and allows everyone to recreate the same environment.
+
+.venv is not committed because it contains installed packages and can be recreated using the requirements.txt file.
+
+### (c) Why test setup steps on a fresh copy?
+
+Testing on a fresh copy proves that the README instructions are complete and that another person can install the project and run all tests without depending on my existing environment.
