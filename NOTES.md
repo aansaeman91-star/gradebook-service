@@ -165,3 +165,26 @@ After installing pytest==8.0.0, the requirements.txt changed.
 
 Changed lines:
 - pytest version changed from [old version] to 8.0.0.
+
+## Task 5 - Build a Wheel
+
+Built the project using python -m build.
+
+The wheel contains:
+- export.py
+- result.py
+- attendance.py
+- ranking.py
+- Project metadata files
+
+The wheel does not contain:
+- tests/
+- NOTES.md
+- README.md
+- AI-USAGE.md
+- .venv/
+- lock.py
+
+The wheel was installed in a clean virtual environment.
+The command `import result; print(result.letter(70))`
+successfully printed B.
