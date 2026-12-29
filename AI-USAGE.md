@@ -16,3 +16,7 @@ AI assistance was used to understand the Git and code review
 tasks and prepare code examples.
 
 I checked the code and tests to understand their behavior.
+
+## Lab 11
+
+Used ChatGPT to help understand reproducible builds and guide the setup process. Checked the commands and project changes by running them in the terminal. Rejected any suggestions that did not match the lab instructions.
