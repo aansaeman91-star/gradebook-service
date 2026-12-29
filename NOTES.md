@@ -132,3 +132,12 @@ Code review helps identify bugs, improve code quality, and make software more re
 
 ### 3. Why is Git bisect useful?
 Git bisect helps identify the commit that introduced a bug by checking commits systematically.
+
+
+# Lab 11 notes
+
+Python version: [apna python version likho]
+
+Pytest version: [apna pytest version likho]
+
+A classmate who installs pytest next month could get a different version because a newer version may be released.
