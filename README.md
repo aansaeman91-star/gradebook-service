@@ -51,3 +51,5 @@ python -m pip install -e . --no-deps
 ```powershell
 python -m pytest
 ```
+
+![CI](https://github.com/aansaeman91-star/gradebook-service/actions/workflows/ci.yml/badge.svg)

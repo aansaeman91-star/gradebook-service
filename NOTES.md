@@ -206,3 +206,40 @@ requirements.txt is committed because it records the exact versions of dependenc
 ### (c) Why test setup steps on a fresh copy?
 
 Testing on a fresh copy proves that the README instructions are complete and that another person can install the project and run all tests without depending on my existing environment.
+
+# Lab 12 notes
+
+## Task 1: First workflow
+
+- Workflow name: CI
+- Branch: ci
+- Result: Success
+- Time taken: [Actual time from GitHub Actions]
+
+## Task 5: Faster, and Visible
+
+- Added pip cache to setup-python.
+- Added CI badge to README.md.
+
+### Installation time comparison
+
+| Run | Python 3.11 installation time |
+|---|---|
+| First run | [Actual time] |
+| Second run | [Actual time] |
+
+- Result: CI workflow runs successfully with pip caching enabled.
+
+## Task 6: Protect main
+
+### (a) What is a quality gate?
+
+A quality gate is a check that must pass before code can be merged. Tests, Ruff and MyPy are examples of quality gates.
+
+### (b) What can a matrix find that one Python version cannot?
+
+A matrix can find compatibility problems that occur only in particular Python versions. It tests the project on multiple Python versions.
+
+### (c) Why protect main?
+
+Protecting main prevents code with failing checks from being merged. It requires pull requests and successful status checks before merging.git add NOTES.md
