@@ -20,3 +20,11 @@ I checked the code and tests to understand their behavior.
 ## Lab 11
 
 Used ChatGPT to help understand reproducible builds and guide the setup process. Checked the commands and project changes by running them in the terminal. Rejected any suggestions that did not match the lab instructions.
+
+## Lab 12: Continuous Integration
+
+- AI used: ChatGPT.
+- Generated: GitHub Actions CI workflow YAML.
+- Checked: Workflow structure, Python setup and pytest command.
+- Rejected: No generated code was rejected.
+- Verification: I will verify the workflow through GitHub Actions.
