@@ -215,3 +215,12 @@ Testing on a fresh copy proves that the README instructions are complete and tha
 - Branch: ci
 - Result: Success
 - Time taken: [Actual time from GitHub Actions]
+
+## Task 3: A Red Build
+
+- Branch: bad
+- Intentional error: Added unused import os in result.py.
+- Failed step: [Actual failed step name]
+- Error line: [Paste exact error from GitHub Actions]
+- Earlier steps passed: [Write the actual successful steps]
+- Why the job is red: Ruff detected an unused import, so the quality gate failed and the job stopped.
