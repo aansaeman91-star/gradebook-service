@@ -206,3 +206,12 @@ requirements.txt is committed because it records the exact versions of dependenc
 ### (c) Why test setup steps on a fresh copy?
 
 Testing on a fresh copy proves that the README instructions are complete and that another person can install the project and run all tests without depending on my existing environment.
+
+# Lab 12 notes
+
+## Task 1: First workflow
+
+- Workflow name: CI
+- Branch: ci
+- Result: Success
+- Time taken: [Actual time from GitHub Actions]
