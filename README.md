@@ -51,3 +51,42 @@ python -m pip install -e . --no-deps
 ```powershell
 python -m pytest
 ```
+
+@'
+
+# Open Ended Lab: Attendance Tracker
+
+This project also includes an Attendance Tracker module in
+`attendance_tracker.py`.
+
+## Features
+
+- Stores attendance using the `AttendanceRecord` dataclass.
+- Validates student names and class counts.
+- Calculates attendance percentages.
+- Checks exam eligibility using a minimum attendance percentage.
+- Saves attendance data as JSON through an injected writer function.
+
+## Example usage
+
+```python
+from attendance_tracker import (
+    AttendanceRecord,
+    calculate_percentage,
+    is_exam_eligible,
+    save_attendance,
+)
+
+record = AttendanceRecord(
+    student_name="Ayesha",
+    total_classes=20,
+    attended_classes=16,
+)
+
+percentage = calculate_percentage(record)
+eligible = is_exam_eligible(record)
+
+def display_saved_data(data: str) -> None:
+    print(data)
+
+save_attendance(record, display_saved_data)
