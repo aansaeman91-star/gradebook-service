@@ -21,6 +21,7 @@ dev = [
 py-modules = [
     "result",
     "attendance",
+    "attendance_tracker",
     "ranking",
     "gradebook",
     "report",
