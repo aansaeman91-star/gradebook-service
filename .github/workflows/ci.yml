@@ -21,4 +21,4 @@ jobs:
 
       - run: ruff check .
 
-      - run: mypy lock.py result.py attendance.py ranking.py export.py tests
+      - run: mypy lock.py result.py attendance.py ranking.py errors.py gradebook.py models.py report.py rules.py tests
